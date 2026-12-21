@@ -74,7 +74,7 @@ std::vector<float> Resampler::linearUpsample_RVV(const float* input, size_t num_
 
         size_t i = 0;
         while (i < output_frames) {
-            size_t vl = __riscv_vsetvl_e32m4(output_frames - i);
+            size_t vl = __riscv_vsetvl_e32m4(std::min<size_t>(output_frames - i, 64));
 
             // Compute source positions for this batch
             // Pre-allocate on stack for small vl (typically 4-16)
@@ -141,7 +141,7 @@ std::vector<float> Resampler::linearDownsample_RVV(const float* input, size_t nu
 
         size_t i = 0;
         while (i < output_frames) {
-            size_t vl = __riscv_vsetvl_e32m4(output_frames - i);
+            size_t vl = __riscv_vsetvl_e32m4(std::min<size_t>(output_frames - i, 64));
 
             // Stack-allocated buffers (avoid heap allocation)
             float frac_buf[64];
